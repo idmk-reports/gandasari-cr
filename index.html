@@ -340,7 +340,7 @@ function uatCard(r){
   const sel=(id,v)=>`<select data-tc="${esc(id)}" data-f="status" style="font-weight:600;color:${UC[v]||'inherit'}">${UST.map(o=>`<option value="${o}" ${o===v?'selected':''}>${o||'— pilih —'}</option>`).join('')}</select>`;
   const can=s.n&&s.overall==='Pass',gens=(u.gen||[]).map(g=>`${esc(g.no)} (${esc(g.at)})`).join(', '),removed=(t.tcs||[]).filter(x=>(u.removed||{})[x.id]);
   const who=INT?'QA':'user';
-  return `<div class="card" style="border-left:4px solid #7c3aed"><h3>${INT?'③ ':''}Test Case ${INT?'QA':'UAT'} <span class="chip" style="background:#ede9fe;color:#6d28d9">${t.src==='docx'?'berdasar dokumen UAT':'draft: mohon di-screening'}</span> ${u.verified?'<span class="chip" style="background:#dcfce7;color:#15803d;font-weight:600">✔ QA Verified</span>':''}</h3>
+  const html=`<div class="card" style="border-left:4px solid #7c3aed"><h3>${INT?'③ ':''}Test Case ${INT?'QA':'UAT'} <span class="chip" style="background:#ede9fe;color:#6d28d9">${t.src==='docx'?'berdasar dokumen UAT':'draft: mohon di-screening'}</span> ${u.verified?'<span class="chip" style="background:#dcfce7;color:#15803d;font-weight:600">✔ QA Verified</span>':''}</h3>
    <div class="small mut" style="margin-bottom:8px"><b>Tugas ${who}:</b> (1) screening: ubah isi kolom, hapus yang tidak relevan, atau tambah test case, (2) jalankan tiap test case, isi hasil, status, dan unggah gambar bukti, (3) bila semua Pass, klik “Tandai QA Verified”. Verifikasi dan keputusan user diisi manual pada dokumen laporan UAT. Tersimpan otomatis.</div>
    <div style="overflow-x:auto"><table class="tct"><thead><tr><th style="width:105px">ID</th><th style="width:150px">Skenario</th><th style="width:150px">Siapkan dulu</th><th style="width:210px">Langkah</th><th style="width:170px">Yang seharusnya terjadi</th><th style="width:170px">Hasil sebenarnya</th><th style="width:105px">Status</th><th style="width:210px">Catatan &amp; bukti gambar</th><th style="width:60px"></th></tr></thead><tbody>
    ${list.map(c=>{const x=ur[c.id]||{},imgs=x.imgs||[];return `<tr><td class="small"><code>${esc(c.id)}</code>${String(c.id).includes('-A')?'<div class="small mut">tambahan</div>':''}</td>${[['scn',2],['pre',3],['steps',5],['exp',3]].map(([f,n])=>`<td><textarea rows="${n}" data-ed="${esc(c.id)}" data-f="${f}" class="small">${esc(c[f])}</textarea></td>`).join('')}
@@ -359,7 +359,14 @@ function uatCard(r){
    <div class="small" id="uSum" style="margin-top:8px">Hasil: ${uatSummaryHtml(r.code)}</div>
    <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button id="bDraft2">💾 Simpan draft</button><span id="uSave" class="small mut">Perubahan juga tersimpan otomatis saat kolom ditinggalkan.</span><button id="bVer" class="pri" style="${u.verified||can?'':'opacity:.55'}">${u.verified?'↺ Batalkan QA Verified':'✔ Tandai QA Verified'}</button>
     <span class="small mut">${u.verified?'Diverifikasi '+esc(u.verifiedBy||'')+' · '+esc(u.verifiedAt||''):'Bisa dipakai bila semua test case berstatus Pass.'}</span></div>
-   ${gens?`<div class="small" style="margin-top:6px">📄 Sudah digenerate ke dokumen UAT: ${gens}</div>`:''}</div>`}
+   ${gens?`<div class="small" style="margin-top:6px">📄 Sudah digenerate ke dokumen UAT: ${gens}</div>`:''}</div>`;
+  return INT?html:uatReadOnly(html)}
+function uatReadOnly(html){const d=document.createElement('div');d.innerHTML=html;
+  d.querySelectorAll('textarea,select,input').forEach(e=>{e.disabled=true});
+  d.querySelectorAll('[data-rm],[data-rmimg],[data-restore],label[style*="cursor:pointer"],details,.bar,#bDraft2,#uSave,#bVer').forEach(e=>{e.style.display='none'});
+  const bv=d.querySelector('#bVer');if(bv&&bv.parentElement)bv.parentElement.style.display='none';
+  const g=d.querySelector('.small.mut');if(g)g.innerHTML='<b>Daftar test case</b> (hanya baca). Hasil uji dan verifikasi dilakukan oleh tim IDMK QA dan user pada dokumen laporan UAT.';
+  return d.innerHTML}
 async function uploadImgs(code,id,files){
   files=files.filter(f=>/^image\//.test(f.type));if(!files.length)return;
   let assets=null;try{assets=await claude.use('assets')}catch(e){}
