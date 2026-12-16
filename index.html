@@ -582,7 +582,7 @@ window.addEventListener('hashchange',route);
   try{DATA=await (await fetch('data/cr.json')).json()}catch(e){$('#app').textContent='Gagal memuat data: '+e.message;return}
   try{TC=await (await fetch('data/testcases.json')).json()}catch(e){}
   if(INT)try{TECH=await (await fetch('data/tech.json')).json()}catch(e){}
-  ROWS=DATA.rows;$('#sync').textContent=`Sumber: All CR Gandasari Approved.xlsx + PMS · sync ${DATA.syncedAt} · ${ROWS.length} CR`;route();
+  ROWS=DATA.rows;$('#sync').textContent=INT?`Sumber: All CR Gandasari Approved.xlsx + PMS · sync ${DATA.syncedAt} · ${ROWS.length} CR`:`Data diperbarui ${DATA.syncedAt} · ${ROWS.length} CR`;route();
   try{
     try{const us=await claude.use('user');if(us){ME=(await us.me()).name||''}}catch(e){}
     db=await claude.use('db');
@@ -594,7 +594,7 @@ window.addEventListener('hashchange',route);
     }else $('#dbstate').textContent='mode baca: sign in ke claude.ai agar hasil uji dan catatan bisa disimpan'
   }catch(e){$('#dbstate').textContent='mode baca: sign in ke claude.ai agar hasil uji dan catatan bisa disimpan'}
 })();
-if(!INT){const b=document.getElementById('bDiag');if(b)b.style.display='none'}
+if(!INT){['bDiag','bUat','dbstate'].forEach(i=>{const b=document.getElementById(i);if(b)b.style.display='none'})}
 </script>
 </body>
 </html>
